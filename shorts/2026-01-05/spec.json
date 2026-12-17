@@ -1,0 +1,15 @@
+{
+  "shots": [
+    {"clip": "C0003", "in": 12.0, "dur": 2.5, "rotate": 0},
+    {"clip": "C0004", "in": 3.0, "dur": 3.0, "rotate": 0},
+    {"clip": "C0005", "in": 20.0, "dur": 3.5, "rotate": 0},
+    {"clip": "C0003", "in": 30.0, "dur": 3.0, "rotate": 0}
+  ],
+  "texts": [
+    {"text": "Baby sharks under our feet in Moorea", "from": 0, "to": 2.5, "y": 0.2},
+    {"text": "They stay in the shallows until they are big enough", "from": 2.5, "to": 8.5, "y": 0.18},
+    {"text": "Knee-deep, every morning", "from": 8.5, "to": 12.0, "y": 0.2}
+  ],
+  "music": "music/example-track.mp3",
+  "music_start": 0.0
+}

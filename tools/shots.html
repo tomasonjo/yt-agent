@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shot review</title>
+<!-- Served by tools/shots.py (python3 tools/shots.py serve). Talks only to that local server. -->
+<style>
+:root { --bg: #f6f7f9; --panel: #fff; --line: #e2e5ea; --text: #1d2430; --muted: #6a7383; --accent: #0f8a80;
+  --accent-soft: #e3f4f2; --amber: #a86a00; --amber-soft: #fdf1dc; --green: #237a4b; --green-soft: #e2f3e9; --red: #b23a3a; --red-soft: #f9e4e4; }
+* { box-sizing: border-box; }
+body { margin: 0; display: grid; grid-template-columns: 260px 1fr; height: 100vh; background: var(--bg); color: var(--text);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+aside { background: var(--panel); border-right: 1px solid var(--line); overflow: auto; }
+aside h1 { font-size: 15px; margin: 0; padding: 16px; border-bottom: 1px solid var(--line); }
+.item { display: block; padding: 10px 16px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.item:hover { background: var(--bg); }
+.item.on { background: var(--accent-soft); }
+.item .t { font-size: 13px; margin-top: 3px; }
+.pill { display: inline-block; padding: 0 7px; border-radius: 99px; font-size: 11px; font-weight: 600; line-height: 18px; background: var(--line); color: var(--muted); }
+.pill.approved, .pill.scheduled { background: var(--accent-soft); color: var(--accent); }
+.pill.draft, .pill.unfinished, .pill.open, .pill.changed { background: var(--amber-soft); color: var(--amber); }
+.pill.held { background: var(--red-soft); color: var(--red); }
+.pill.done { background: var(--green-soft); color: var(--green); }
+main { overflow: auto; padding: 20px 24px 40px; }
+.empty { color: var(--muted); margin-top: 20vh; text-align: center; }
+h2 { font-size: 18px; margin: 0 0 4px; }
+.sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+.cols { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 20px; align-items: start; }
+.player { background: #111; border-radius: 10px; aspect-ratio: 9 / 16; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #ccc; }
+.player video { width: 100%; height: 100%; object-fit: contain; }
+.player .novideo { padding: 20px; text-align: center; font-size: 13px; }
+.player .novideo b { display: block; color: #fff; font-size: 16px; margin-bottom: 8px; }
+.timeline { display: flex; gap: 2px; margin-top: 10px; position: relative; }
+.seg { flex-basis: 0; min-width: 0; padding: 6px 6px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; font-size: 11px; overflow: hidden; }
+.seg:hover { border-color: var(--accent); }
+.seg.on { border-color: var(--accent); background: var(--accent-soft); }
+.seg.playing { box-shadow: inset 0 -3px 0 var(--accent); }
+.seg .n { font-weight: 700; }
+.seg > div:first-child { white-space: nowrap; overflow: hidden; }
+.seg .x { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg .flag { color: var(--amber); font-weight: 700; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.card h3 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.card h4 { font-size: 13px; margin: 12px 0 4px; }
+.card ul { margin: 0; padding-left: 18px; }
+.card li { margin: 3px 0; }
+.none { color: var(--muted); font-size: 13px; }
+.q { font-style: italic; }
+textarea { width: 100%; min-height: 70px; font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+button { font: inherit; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+button.link { background: none; border: 0; color: var(--accent); padding: 0; }
+.row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.cm { border-top: 1px solid var(--line); padding: 10px 0; }
+.cm:first-of-type { border-top: 0; }
+.cm .meta { font-size: 12px; color: var(--muted); }
+.cm img { max-width: 120px; border-radius: 6px; float: right; margin-left: 10px; }
+.cm .reply { background: var(--green-soft); border-radius: 6px; padding: 6px 8px; margin-top: 6px; font-size: 13px; }
+.cm.earlier { opacity: .55; }
+.err { color: var(--red); }
+</style>
+</head>
+<body>
+<aside><h1>Shot review</h1><div id="list"></div></aside>
+<main id="main"><div class="empty">Pick a Short on the left.</div></main>
+<script>
+const S = { list: [], d: null, shot: 1, showEarlier: false };
+const $ = (sel, el = document) => el.querySelector(sel);
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k.nodeType ? k : String(k));
+  return el;
+}
+async function api(url, body) {
+  const r = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+const f1 = x => (x ?? 0).toFixed(1);
+const pill = (s, cls) => h('span', { class: 'pill ' + (cls || (s || '').split(' ')[0]) }, s);
+
+async function loadList() {
+  S.list = (await api('/api/shorts')).shorts;
+  const list = $('#list'); list.replaceChildren();
+  for (const v of S.list) {
+    list.append(h('a', { class: 'item' + (S.d && S.d.short.id === v.id ? ' on' : ''), href: '#' + v.id },
+      h('div', {}, h('b', {}, v.id), ' ', pill(v.state), v.open ? [' ', pill(v.open + ' open', 'open')] : null),
+      h('div', { class: 't' }, v.title || '(no title yet)')));
+  }
+}
+
+async function loadShort(id, keepShot) {
+  try { S.d = await api('/api/short?id=' + encodeURIComponent(id)); }
+  catch (e) { $('#main').replaceChildren(h('div', { class: 'empty err' }, e.message)); return; }
+  if (!keepShot) S.shot = 1;
+  render(); loadList();
+}
+
+// the shot on screen at time t of the Short
+const shotAt = t => S.d.shots.find(s => t >= s.t && t < s.t + s.dur) || S.d.shots[S.d.shots.length - 1];
+
+function render() {
+  const { short: v, shots } = S.d;
+  const player = h('div', { class: 'player' }), keepT = $('video')?.currentTime;
+  if (S.d.video_url) {
+    const vid = h('video', { src: S.d.video_url, controls: '', playsinline: '', preload: 'metadata', crossorigin: 'anonymous' });
+    if (keepT) vid.addEventListener('loadedmetadata', () => { vid.currentTime = keepT; }, { once: true });   // stay on the moment after a comment
+    vid.addEventListener('timeupdate', () => markPlaying(shotAt(vid.currentTime).n));
+    vid.addEventListener('pause', () => { const n = shotAt(vid.currentTime).n; if (n !== S.shot) selectShot(n, false); });
+    player.append(vid);
+  } else {
+    player.append(h('div', { class: 'novideo' }, h('b', {}, 'No video yet'),
+      'These are the shots from the spec. Click a shot to see it and to comment on it.'));
+  }
+  const timeline = h('div', { class: 'timeline' }, shots.map(s =>
+    h('div', { class: 'seg' + (s.n === S.shot ? ' on' : ''), 'data-n': s.n, style: `flex-grow:${s.dur}`, title: s.text || '',
+      onclick: () => selectShot(s.n, true) },
+      h('div', {}, h('span', { class: 'n' }, s.n), ' ', s.clip, s.also.length ? h('span', { class: 'flag', title: 'the same seconds are in another Short' }, ' ⧉') : null),
+      h('div', { class: 'x' }, f1(s.t) + '–' + f1(s.t + s.dur) + ' s'),
+      h('div', { class: 'x' }, s.text || '·'))));
+  $('#main').replaceChildren(
+    h('h2', {}, v.title || v.id),
+    h('div', { class: 'sub' }, pill(v.state), ' ', [v.id, v.animal, v.place, f1(v.len) + ' s'].filter(Boolean).join(' · ')),
+    h('div', { class: 'cols' },
+      h('div', {}, player, timeline),
+      h('div', {}, h('div', { id: 'shotcard' }), h('div', { id: 'comments' }))));
+  renderShot(); renderComments();
+}
+
+function markPlaying(n) { document.querySelectorAll('.seg').forEach(el => el.classList.toggle('playing', +el.dataset.n === n)); }
+
+function selectShot(n, seek) {
+  S.shot = n;
+  document.querySelectorAll('.seg').forEach(el => el.classList.toggle('on', +el.dataset.n === n));
+  const vid = $('video'), s = S.d.shots.find(x => x.n === n);
+  if (seek && vid && s) { vid.pause(); vid.currentTime = s.t + 0.05; }
+  renderShot();
+}
+
+function renderShot() {
+  const s = S.d.shots.find(x => x.n === S.shot); if (!s) return;
+  const list = (items, fn, empty) => items.length ? h('ul', {}, items.map(x => h('li', {}, fn(x)))) : h('div', { class: 'none' }, empty);
+  const card = h('div', { class: 'card' },
+    h('h3', {}, 'Shot ' + s.n),
+    h('div', {}, h('b', {}, s.clip), ` at ${f1(s.in)}–${f1(s.in + s.dur)} s of the clip`, s.place ? ' · ' + s.place : '',
+      s.tags && s.tags.length ? ' · ' + s.tags.join(', ') : ''),
+    s.text ? h('div', { class: 'q' }, '“' + s.text + '”') : null,
+    h('h4', {}, 'Also in'),
+    list(s.also, a => [h('a', { href: '#' + a.other }, a.other), ` shot ${a.other_n} (${f1(a.other_in)}–${f1(a.other_out)} s, ${a.state})`,
+      a.other_t < 2.5 ? ', its opening' : ''], 'No other Short shows these seconds.'),
+    h('h4', {}, 'Earlier comments on this clip'),
+    list(s.clip_comments, k => [h('a', { href: '#' + k.video }, k.video), k.on_shot != null ? ` shot ${k.on_shot}` : '',
+      ` (clip ${f1(k.clip_s)} s${k.same_seconds ? ', inside this shot' : ''}) `, pill(k.status), ' ',
+      h('span', { class: 'q' }, '“' + k.text + '”'), k.reply ? ' → ' + k.reply : ''], 'None on this clip in any video.'),
+    h('h4', {}, 'Lessons'),
+    list([...s.lessons, ...S.d.lessons.filter(l => !s.lessons.some(x => x.lesson === l.lesson))], l => [h('b', {}, l.lesson), ' ', l.title, h('span', { class: 'none' }, ' (' + l.why + ')')], 'No lesson names this clip or its subject.'));
+  const box = h('textarea', { placeholder: `What should change in shot ${s.n}? (pause the video on the exact moment first)` });
+  const msg = h('span', { class: 'none' });
+  const send = h('button', { onclick: async () => {
+    const vid = $('video'), at = vid ? vid.currentTime : s.t;
+    const n = vid ? shotAt(at).n : s.n;
+    send.disabled = true; msg.textContent = 'Saving…';
+    try {
+      await api('/api/comment', { short: S.d.short.id, shot: n, at_s: Math.round(at * 100) / 100, text: box.value, frame: vid ? grab(vid) : null });
+      await loadShort(S.d.short.id, true);
+    } catch (e) { msg.textContent = e.message; msg.className = 'err'; send.disabled = false; }
+  } }, $('video') ? 'Comment on this moment' : 'Comment on shot ' + s.n);
+  $('#shotcard').replaceChildren(card, h('div', { class: 'card' }, h('h3', {}, 'Your comment'), box, h('div', { class: 'row' }, send, msg)));
+}
+
+// the exact picture on screen, as a jpg, saved beside the comment
+function grab(vid) {
+  if (!vid.videoWidth) return null;
+  const c = h('canvas', { width: vid.videoWidth, height: vid.videoHeight });
+  c.getContext('2d').drawImage(vid, 0, 0);
+  try { return c.toDataURL('image/jpeg', 0.85); } catch (e) { return null; }
+}
+
+function renderComments() {
+  const all = S.d.comments, earlier = all.filter(c => c.earlier);
+  const shown = all.filter(c => S.showEarlier || !c.earlier);
+  const card = h('div', { class: 'card' }, h('h3', {}, `Comments on this Short (${all.length - earlier.length})`));
+  if (!shown.length) card.append(h('div', { class: 'none' }, 'No comments yet.'));
+  for (const c of shown) {
+    card.append(h('div', { class: 'cm' + (c.earlier ? ' earlier' : '') },
+      c.frame_url ? h('img', { src: c.frame_url, alt: 'what you saw' }) : null,
+      h('div', { class: 'meta' }, pill(c.status), ' ', c.id, ' · ', c.shot != null ? h('button', { class: 'link', onclick: () => selectShot(c.shot, true) }, 'shot ' + c.shot) : 'the whole Short',
+        c.at_s != null ? ` · ${f1(c.at_s)} s` : '', ' · ', (c.created || '').slice(0, 16).replace('T', ' '),
+        c.shot != null && !c.shot_unchanged ? ' · the shot changed since' : '', c.earlier ? ' · fixed on an earlier version' : ''),
+      h('div', {}, c.text),
+      c.reply ? h('div', { class: 'reply' }, 'Fixed: ' + c.reply) : null,
+      h('div', { style: 'clear:both' })));
+  }
+  if (earlier.length) card.append(h('button', { class: 'link', onclick: () => { S.showEarlier = !S.showEarlier; renderComments(); } },
+    S.showEarlier ? 'Hide the comments from earlier versions' : `${earlier.length} fixed on earlier versions: show them`));
+  $('#comments').replaceChildren(card);
+}
+
+window.addEventListener('hashchange', () => location.hash.length > 1 && loadShort(location.hash.slice(1)));
+loadList().then(() => {
+  if (location.hash.length > 1) loadShort(location.hash.slice(1));
+  else if (S.list.length) location.hash = S.list[0].id;
+}).catch(e => $('#main').replaceChildren(h('div', { class: 'empty err' }, e.message)));
+</script>
+</body>
+</html>

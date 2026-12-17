@@ -1,0 +1,15 @@
+{
+  "shots": [
+    {"clip": "C0004", "in": 4.0, "dur": 2.5, "rotate": 0},
+    {"clip": "C0005", "in": 2.0, "dur": 4.0, "rotate": 0},
+    {"clip": "C0001", "in": 10.0, "dur": 3.0, "rotate": 0},
+    {"clip": "C0005", "in": 28.0, "dur": 3.0, "rotate": 0}
+  ],
+  "texts": [
+    {"text": "The lagoon at sunset", "from": 0, "to": 2.5, "y": 0.2},
+    {"text": "The sharks come in closer when the light goes", "from": 2.5, "to": 9.5, "y": 0.18},
+    {"text": "Moorea, 6 pm", "from": 9.5, "to": 12.5, "y": 0.2}
+  ],
+  "music": "music/example-track-2.mp3",
+  "music_start": 1.2
+}

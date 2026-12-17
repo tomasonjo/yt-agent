@@ -1,0 +1,33 @@
+# Topics: the words lessons and journal notes are filed under. A lesson names its topics in its about: line (with
+# the animals and places it is about); a journal note names its topics with --about (python3 tools/memory.py note);
+# one written without is linked to every topic, or alias of one, its words name.
+# Add one with: python3 tools/memory.py topics add <name> --parent <topic> [--alias a,b]. Columns are split by tabs;
+# aliases by commas. An alias resolves to its topic, so "crop" and "framing" file a lesson in the same place.
+topic	parent	aliases
+hook		opening, first second, frame 1, swipe, swipe-away
+story		beats, payoff, ending
+facts	story	fact, claim, claims
+text		caption, captions, line, lines, text placement
+metadata		title, description, hashtags
+picture		image
+colour	picture	color, grade, grading, saturation, vibrance
+framing	picture	crop, rotation, rotate, zoom, cut off, whole animal
+thumbnail	picture	thumb
+motion		movement
+stabilise	motion	stabilize, stabilisation, stabilization, shaky, shake
+speed	motion	slow motion, slowmo
+sound		audio
+music	sound	track, song, loudness, lufs
+sfx	sound	sound effect, sound effects
+pipeline		scripts, runs
+handover	pipeline	hand-over, draft notes, fresh eyes, rounds, hold
+audit	pipeline	audit check, FAIL
+publish	pipeline	upload, schedule, approval, approve, signature
+journal	pipeline	journal note
+footage		clips, takes
+people	footage	the two of us, faces, reaction, emotion
+animal		animals
+shark	animal	sharks
+ray	animal	rays, stingray, manta
+fish	animal	reef fish, wrasse, parrotfish
+mammal	animal	dolphin, whale, seal, fur seal

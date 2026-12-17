@@ -1,0 +1,20 @@
+label,tag,from_s,to_s,note
+C0001,lagoon,0,41.2,
+C0001,people,0,41.2,
+C0002,people,0,6,
+C0002,stingray,0,18.6,
+C0003,people,0,52.0,
+C0003,shark,0,52.0,
+C0004,shark,4.8,12,"two blacktips cross the frame, whole from 4.8 s"
+C0005,shark,0,33.8,
+C0005,sunset,0,33.8,
+C0006,dolphin,0,64.5,
+C0007,reef fish,0,22.1,
+C0008,reef fish,0,48.9,
+C0008,shark,0,48.9,
+C0008,grey reef shark,2,20,a wall of sharks in the pass
+C0009,boat,0,15.3,
+C0009,people,0,15.3,
+C0010,fur seal,0,37.0,
+C0011,boat,0,29.6,
+C0011,whale,0,29.6,
